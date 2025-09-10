@@ -1,0 +1,260 @@
+Build a comprehensive web-based 360° feedback survey platform that enables organizations to conduct multi-source feedback collection, analysis, and reporting with enterprise-grade security and scalability.
+Core System Architecture
+Frontend Requirements
+	• Framework: React.js with TypeScript
+	• State Management: Redux Toolkit or Zustand
+	• UI Library: Material-UI or Tailwind CSS with component library
+	• Routing: React Router v6
+	• Form Handling: React Hook Form with Yup validation
+	• Charts: Recharts or Chart.js for data visualization
+	• Authentication: JWT token management with refresh tokens
+	• Responsive Design: Mobile-first approach, responsive across all devices
+Backend Requirements
+	• Framework:  Python with Django/FastAPI
+	• Database: PostgreSQL  or Django ORM (Python)
+	• Authentication: JWT with refresh tokens, bcrypt for password hashing
+	• Email Service: NodeMailer/SendGrid for automated notifications
+	• API Design: RESTful APIs with proper HTTP status codes
+	• Security: Rate limiting, CORS, input validation, SQL injection protection
+Database Schema Design
+Core Tables Required:
+	1. Users Table 
+		○ id, email, password_hash, first_name, last_name, role, department, manager_id, created_at, updated_at, is_active
+	2. Surveys Table 
+		○ id, title, description, creator_id, survey_type, status, start_date, end_date, is_anonymous, created_at, updated_at
+	3. Questions Table 
+		○ id, survey_id, question_text, question_type, options (JSON), is_required, order_index
+	4. Survey_Assignments Table 
+		○ id, survey_id, reviewee_id, reviewer_id, relationship_type, status, assigned_at, completed_at
+	5. Responses Table 
+		○ id, survey_assignment_id, question_id, answer_value, answer_text, submitted_at
+	6. Reports Table 
+		○ id, survey_id, reviewee_id, report_data (JSON), generated_at, report_type
+Functional Requirements Specification
+1. User Management System
+	• Role-based Access Control: Implement 4 user roles (Admin, HR/Manager, Employee, Reviewer)
+	• User Registration/Invitation: Email-based invitation system
+	• Profile Management: Users can update personal information
+	• Department/Team Management: Hierarchical organization structure
+2. Survey Creation Module
+	• Survey Builder: Drag-and-drop interface for question creation
+	• Question Types: 
+		○ Multiple Choice (single/multiple selection)
+		○ Likert Scale (1-5, 1-10 rating scales)
+		○ Open Text (short/long text responses)
+		○ Ranking questions
+	• Survey Templates: Pre-built 360° feedback templates
+	• Question Library: Reusable question bank with categories
+	• Survey Scheduling: Set start/end dates, reminder schedules
+3. Reviewer Selection System
+	• Relationship Types: Self, Manager, Direct Reports, Peers, External
+	• Auto-suggestions: AI-suggested reviewers based on org chart
+	• Manual Selection: Allow reviewee/manager to select specific reviewers
+	• Reviewer Limits: Set min/max number of reviewers per category
+	• Approval Workflow: Manager approval for reviewer selections
+4. Response Collection Engine
+	• Anonymous Responses: Configurable anonymity settings
+	• Progress Tracking: Real-time completion status
+	• Auto-save: Automatic draft saving
+	• Mobile Optimization: Touch-friendly interface for mobile responses
+	• Offline Support: Service worker for offline response collection
+	• Reminder System: Automated email reminders with escalation
+5. Analytics & Reporting Dashboard
+	• Individual Reports: 
+		○ Competency-based feedback analysis
+		○ Strengths and development areas identification
+		○ 360° radar charts
+		○ Comparative analysis (self vs others)
+	• Organizational Reports: 
+		○ Department-level aggregated insights
+		○ Trend analysis over time
+		○ Participation rates and completion statistics
+		○ Heat maps for organizational strengths/gaps
+	• Export Functionality: PDF reports, Excel data export
+	• Interactive Dashboards: Drill-down capabilities, filtering options
+6. Administrative Controls
+	• Survey Management: Create, edit, clone, archive surveys
+	• User Management: Add/remove users, role assignments, bulk imports
+	• System Settings: Email templates, notification preferences, branding
+	• Audit Logs: Track user actions and system changes
+	• Data Retention: Configurable data retention policies
+Technical Implementation Guidelines
+Security Requirements
+	• Data Encryption: AES-256 encryption for sensitive data at rest
+	• HTTPS: SSL/TLS encryption for data in transit
+	• Input Validation: Server-side validation for all user inputs
+	• SQL Injection Prevention: Parameterized queries, ORM usage
+	• XSS Protection: Content Security Policy, input sanitization
+	• Authentication: Multi-factor authentication support
+	• Session Management: Secure session handling, automatic logout
+	• RBAC: Fine-grained permission system
+Performance Optimization
+	• Database Indexing: Optimize queries with proper indexes
+	• Caching Strategy: Redis for session storage and query caching
+	• Pagination: Implement pagination for large datasets
+	• Image Optimization: Compressed images, lazy loading
+	• Code Splitting: Lazy load components for faster initial load
+	• CDN Integration: Static asset delivery optimization
+API Design Patterns
+	• RESTful Endpoints: Standard HTTP methods and status codes
+	• API Versioning: Version your APIs (/api/v1/)
+	• Request/Response Format: Consistent JSON structure
+	• Error Handling: Standardized error response format
+	• Rate Limiting: Implement rate limiting per user/IP
+	• API Documentation: OpenAPI/Swagger documentation
+Development Phases
+Phase 1: Core Infrastructure (Week 1-2)
+	• Set up development environment
+	• Database schema implementation
+	• User authentication system
+	• Basic user management
+	• Role-based access control
+Phase 2: Survey Management (Week 3-4)
+	• Survey creation interface
+	• Question builder with multiple types
+	• Survey assignment system
+	• Reviewer selection workflow
+Phase 3: Response Collection (Week 5-6)
+	• Response collection interface
+	• Mobile-responsive design
+	• Progress tracking
+	• Email notification system
+Phase 4: Analytics & Reporting (Week 7-8)
+	• Data visualization components
+	• Report generation engine
+	• Export functionality
+	• Dashboard implementation
+Phase 5: Testing & Deployment (Week 9-10)
+	• Unit and integration testing
+	• Security testing and audit
+	• Performance optimization
+	• Cloud deployment setup
+Testing Requirements
+	• Unit Tests: 90%+ code coverage with pytest and pytest-cov
+	• Integration Tests: API endpoint testing with Django test client or FastAPI TestClient
+	• Database Tests: Django TransactionTestCase or SQLAlchemy test fixtures
+	• Authentication Tests: JWT token validation and role-based access testing
+	• API Tests: Comprehensive endpoint testing with factory_boy for test data
+	• E2E Tests: Frontend integration testing with Playwright/Cypress
+	• Performance Tests: Load testing with locust or Django-silk profiling
+	• Security Testing: Django security checklist and OWASP vulnerability assessment
+Python-Specific Implementation Guidelines
+Django Implementation:
+python
+# settings.py configuration
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'corsheaders',
+    'celery',
+    'django_extensions',
+    'surveys',  # main app
+    'users',    # user management
+    'analytics', # reporting
+]
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20
+}
+# Celery configuration
+CELERY_BROKER_URL = 'redis://localhost:6379'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379'
+FastAPI Implementation:
+python
+# main.py structure
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from pydantic import BaseModel
+app = FastAPI(
+    title="360° Survey Platform API",
+    description="Comprehensive feedback survey system",
+    version="1.0.0"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+# Pydantic models for request/response validation
+class SurveyCreate(BaseModel):
+    title: str
+    description: str
+    start_date: datetime
+    end_date: datetime
+    is_anonymous: bool = True
+class SurveyResponse(BaseModel):
+    id: int
+    title: str
+    status: str
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True
+Required Python Packages:
+txt
+# Django approach
+Django==4.2.7
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.0
+django-cors-headers==4.3.1
+celery==5.3.4
+redis==5.0.1
+psycopg2-binary==2.9.9
+python-decouple==3.8
+reportlab==4.0.7
+openpyxl==3.1.2
+Pillow==10.1.0
+pytest-django==4.7.0
+factory-boy==3.3.0
+# FastAPI approach
+fastapi==0.104.1
+uvicorn==0.24.0
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9
+python-jose==3.3.0
+passlib==1.7.4
+python-multipart==0.0.6
+fastapi-users==12.1.3
+celery==5.3.4
+redis==5.0.1
+pytest==7.4.3
+httpx==0.25.2
+Deployment Configuration
+	• Cloud Platform: AWS/Azure/GCP deployment
+	• Containerization: Docker containers with Docker Compose
+	• Database: Managed PostgreSQL instance
+	• File Storage: Cloud object storage (S3/Azure Blob)
+	• Monitoring: Application monitoring and logging
+	• Backup Strategy: Automated database backups
+	• SSL Certificate: Automated SSL certificate management
+Deliverables Checklist
+	• Fully functional web application with all specified features
+	• Responsive design working on desktop, tablet, and mobile
+	• Comprehensive test suite with 90%+ coverage
+	• API documentation (Swagger/OpenAPI)
+	• User manual and administrator guide
+	• Technical documentation and deployment guide
+	• Cloud deployment with production-ready configuration
+	• Security audit report
+	• Performance benchmarking results
+Success Criteria
+	• Application handles 1000+ concurrent users
+	• Survey response time under 2 seconds
+	• 99.9% uptime in production
+	• GDPR/data privacy compliance
+	• Accessibility compliance (WCAG 2.1 AA)
+	• Complete feature set as specified
+	• Intuitive user experience with minimal training required
+Build this as a production-ready application with enterprise-grade security, scalability, and user experience. Focus on clean code architecture, comprehensive testing, and thorough documentation.
